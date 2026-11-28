@@ -11,12 +11,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.util.List;
 
 @RestController
 @RequestMapping("/expenses")
+@Tag(
+        name = "Expense Management",
+        description = "APIs for expense submission, retrieval and approval"
+)
 public class ExpenseController {
 
     private final ExpenseService expenseService;
@@ -28,6 +33,11 @@ public class ExpenseController {
 
     @PreAuthorize("hasRole('MANAGER')")
     @GetMapping
+    @Operation(
+            summary = "Search expenses",
+            description = "Manager-only API supporting pagination, "
+                    + "sorting and filtering"
+    )
     public ResponseEntity<Page<ExpenseResponseDTO>> getAllExpenses(
             @RequestParam(required = false) ExpenseStatus status,
             @RequestParam(required = false) String category,
@@ -61,6 +71,10 @@ public class ExpenseController {
     }
 
     @PostMapping
+    @Operation(
+            summary = "Submit a new expense",
+            description = "Allows authenticated users to submit their own expenses"
+    )
     public ResponseEntity<ExpenseResponseDTO> createExpense(
             @Valid @RequestBody ExpenseRequestDTO request) {
 
@@ -103,6 +117,11 @@ public class ExpenseController {
 
     @PreAuthorize("hasRole('MANAGER')")
     @PatchMapping("/{id}/approve")
+    @Operation(
+            summary = "Approve an expense",
+            description = "Allows managers to approve submitted expenses "
+                    + "belonging to other employees"
+    )
     public ResponseEntity<ExpenseResponseDTO> approveExpense(
             @PathVariable Long id) {
 
@@ -111,6 +130,11 @@ public class ExpenseController {
 
     @PreAuthorize("hasRole('MANAGER')")
     @PatchMapping("/{id}/reject")
+    @Operation(
+            summary = "Reject an expense",
+            description = "Allows managers to reject submitted expenses "
+                    + "belonging to other employees"
+    )
     public ResponseEntity<ExpenseResponseDTO> rejectExpense(
             @PathVariable Long id) {
 

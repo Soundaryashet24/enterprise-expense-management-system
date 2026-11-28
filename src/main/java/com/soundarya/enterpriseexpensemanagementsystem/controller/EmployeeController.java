@@ -13,9 +13,13 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.security.access.prepost.PreAuthorize;
 import java.net.URI;
 import java.util.List;
-
+import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 @RequestMapping("/employees")
+@Tag(
+        name = "Employee Management",
+        description = "APIs for employee information and employee expenses"
+)
 public class EmployeeController {
 
     private final EmployeeService employeeService;

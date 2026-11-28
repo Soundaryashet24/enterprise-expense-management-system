@@ -42,24 +42,57 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers(HttpMethod.POST, "/auth/login")
-                        .permitAll()
+                // Swagger documentation
+                .requestMatchers(
+                        "/swagger-ui.html",
+                        "/swagger-ui/**",
+                        "/v3/api-docs",
+                        "/v3/api-docs/**"
+                ).permitAll()
 
-                        .requestMatchers(HttpMethod.GET, "/auth/me")
-                        .authenticated()
+                // Public basic health check
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/actuator/health"
+                ).permitAll()
 
-                        .requestMatchers(HttpMethod.GET,
-                                "/employees", "/employees/*")
-                        .hasRole("MANAGER")
+                // Manager-only monitoring
+                .requestMatchers(
+                        "/actuator/**"
+                ).hasRole("MANAGER")
 
-                        .requestMatchers("/employees/**")
-                        .authenticated()
+                // Authentication endpoints
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/auth/login"
+                ).permitAll()
 
-                        .requestMatchers("/expenses", "/expenses/**")
-                        .authenticated()
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/auth/me"
+                ).authenticated()
 
-                        .anyRequest().denyAll()
-                )
+                // Employee endpoints
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/employees",
+                        "/employees/*"
+                ).hasRole("MANAGER")
+
+                .requestMatchers(
+                        "/employees/**"
+                ).authenticated()
+
+                // Expense endpoints
+                .requestMatchers(
+                        "/expenses",
+                        "/expenses/**"
+                ).authenticated()
+
+                // Deny unknown endpoints
+                .anyRequest().denyAll()
+        )
+
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt
                                 .jwtAuthenticationConverter(jwtRoleConverter)));

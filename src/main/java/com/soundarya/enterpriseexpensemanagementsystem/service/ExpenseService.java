@@ -22,10 +22,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import java.util.List;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @Service
 public class ExpenseService {
-
+    private static final Logger logger =
+            LoggerFactory.getLogger(ExpenseService.class);
     private final ExpenseRepository expenseRepository;
     private final EmployeeRepository employeeRepository;
     private final ExpenseAccess expenseAccess;
@@ -66,10 +68,16 @@ public class ExpenseService {
     }
 
     private Expense findExpense(Long id) {
+
         return expenseRepository.findById(id)
-                .orElseThrow(() ->
-                        new ExpenseNotFoundException(
-                                "Expense not found with ID: " + id));
+                .orElseThrow(() -> {
+
+                    logger.warn(
+                            "Expense lookup failed: expenseId={}", id);
+
+                    return new ExpenseNotFoundException(
+                            "Expense not found with ID: " + id);
+                });
     }
 
     private Employee findEmployee(Long id) {
@@ -142,7 +150,15 @@ public class ExpenseService {
         expense.setExpenseDate(request.getExpenseDate());
         expense.setStatus(ExpenseStatus.SUBMITTED);
 
-        return mapToResponse(expenseRepository.save(expense));
+        Expense savedExpense = expenseRepository.save(expense);
+
+        logger.info(
+                "Expense saved: expenseId={}, employeeId={}",
+                savedExpense.getId(),
+                savedExpense.getEmployee().getId()
+        );
+
+        return mapToResponse(savedExpense);
     }
 
     public ExpenseResponseDTO updateExpense(
@@ -193,7 +209,7 @@ public class ExpenseService {
         ensureSubmitted(expense);
 
         expense.setStatus(ExpenseStatus.APPROVED);
-
+        logger.info("Expense approval saved: expenseId={}", id);
         return mapToResponse(expenseRepository.save(expense));
     }
 
@@ -212,8 +228,9 @@ public class ExpenseService {
         ensureSubmitted(expense);
 
         expense.setStatus(ExpenseStatus.REJECTED);
-
+        logger.info("Expense rejection saved: expenseId={}", id);
         return mapToResponse(expenseRepository.save(expense));
+
     }
 
     public Page<ExpenseResponseDTO> searchExpenses(
@@ -227,7 +244,11 @@ public class ExpenseService {
 
         // Preserve Day 16 manager-only access.
         requireManager();
-
+        logger.debug(
+                "Searching expenses: status={}, employeeId={}, "
+                        + "page={}, size={}, sortBy={}, direction={}",
+                status, employeeId, page, size, sortBy, direction
+        );
         if (page < 0) {
             throw new IllegalArgumentException(
                     "Page number cannot be negative");
