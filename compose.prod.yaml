@@ -1,0 +1,19 @@
+services:
+
+  app:
+
+    environment:
+
+      SPRING_PROFILES_ACTIVE: prod
+
+      DB_USERNAME: ${DB_USERNAME:?Required}
+
+      SPRING_JPA_SHOW_SQL: "false"
+
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+
+      LOGGING_LEVEL_ROOT: INFO
+
+      LOGGING_LEVEL_COM_SOUNDARYA_ENTERPRISEEXPENSEMANAGEMENTSYSTEM: INFO
