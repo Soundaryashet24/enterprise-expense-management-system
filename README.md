@@ -181,7 +181,7 @@ For running the application directly without Docker:
 ### Clone the Repository
 
 ```bash
-git clone [YOUR_REPOSITORY_URL](https://github.com/Soundaryashet24/enterprise-expense-management-system)
+git clone https://github.com/Soundaryashet24/enterprise-expense-management-system
 cd enterprise-expense-management-system
 ```
 
