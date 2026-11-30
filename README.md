@@ -1,3 +1,4 @@
+![CI](https://github.com/Soundaryashet24/Enterprise-Expense-Management-System/actions/workflows/ci.yml/badge.svg)
 # Enterprise Expense Management System
 
 A Java and Spring Boot backend application designed to manage employee expenses, expense submissions, approval workflows and role-based access control.
